@@ -26,12 +26,11 @@ export const useCalculator = () => {
 
     useEffect(() => {
         if(lastOperation.current === undefined) {
-            setPrevNumber("0");
             setFormula(number);
-            return;
-        };
-
-        setFormula(prevNumber + lastOperation.current + number);
+        }else{
+            const firstFormulaPart = formula.split(' ').at(0);
+            setFormula(`${firstFormulaPart} ${lastOperation.current} ${number}`);
+        }
     }, [number]);
 
 
@@ -56,7 +55,10 @@ export const useCalculator = () => {
         if(result !== '0'){
             clean();
         }
-        setNumber(number.slice(0, -1) || '0');
+        setFormula(formula.slice(0, -1) || '0');
+        if (formula.length <= 1 ){
+            clean();
+        }
     }
     
     const buildOperation = (operador: operator) => {
@@ -87,8 +89,9 @@ export const useCalculator = () => {
     }
 
     const calculate = () => {
-        const resultado = prevNumber;
+        const resultado = subResult();
         setFormula(`${resultado}`);
+        setNumber(`${resultado}`);
         setPrevNumber("0");
         lastOperation.current = undefined;
     }

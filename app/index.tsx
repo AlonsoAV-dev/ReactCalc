@@ -62,7 +62,6 @@ const CalculatorApp = () => {
         <CalculatorButton onPress={() => buildNumber('.')} label="." color={Colors.calculadoraColors.primary}/>
         <CalculatorButton onPress={() => calculate()} label="=" color={Colors.calculadoraColors.orange}/>          
       </View>
-
     </View>
   )
 }
