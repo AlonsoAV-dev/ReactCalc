@@ -14,16 +14,33 @@ export const useCalculator = () => {
     const [formula, setFormula] = useState(" 0");
     const [number, setNumber] = useState("0");
     const [prevNumber, setPrevNumber] = useState("0");
+    const [result, setResult] = useState("0");
     const lastOperation = useRef<operator | undefined>(undefined) ;
 
+
     useEffect(() => {
-        setFormula(number);
+        const resultado = subResult();
+        setPrevNumber(`${resultado}`);
+    }, [formula]);
+
+
+    useEffect(() => {
+        if(lastOperation.current === undefined) {
+            setPrevNumber("0");
+            setFormula(number);
+            return;
+        };
+
+        setFormula(prevNumber + lastOperation.current + number);
     }, [number]);
+
+
 
     const clean = () => {
         setNumber("0");
         setPrevNumber("0");
         setFormula("0");
+        setResult("0");
         lastOperation.current = undefined;
     }
 
@@ -36,44 +53,68 @@ export const useCalculator = () => {
     }
 
     const deleteLast = () => {
+        if(result !== '0'){
+            clean();
+        }
         setNumber(number.slice(0, -1) || '0');
-
     }
     
     const buildOperation = (operador: operator) => {
-        
         if(operador === operator.ADD){
             setPrevNumber(number);
-            setFormula(formula + '+');
+            setNumber('');
             lastOperation.current = operator.ADD;
+            return;
+        }
+        if(operador === operator.SUBTRACT){
+            setPrevNumber(number);
+            setNumber('');
+            lastOperation.current = operator.SUBTRACT;
+            return;
+        }
+        if(operador === operator.MULTIPLY){
+            setPrevNumber(number);
+            setNumber('');
+            lastOperation.current = operator.MULTIPLY;
+            return;
+        }
+        if(operador === operator.DIVIDE){
+            setPrevNumber(number);
+            setNumber('');
+            lastOperation.current = operator.DIVIDE;
             return;
         }
     }
 
     const calculate = () => {
+        const resultado = prevNumber;
+        setFormula(`${resultado}`);
+        setPrevNumber("0");
+        lastOperation.current = undefined;
+    }
+
+    const subResult = () =>{
         const num1 = parseFloat(prevNumber);
         const num2 = parseFloat(number);
-        if(isNaN(num1) || isNaN(num2)) return;
+        
+        if (isNaN(num2)) return num1;
 
         switch(lastOperation.current){
             case operator.ADD:
-                setNumber(`${num1 + num2}`);
-                break;      
+                const resultado = num1 + num2;
+                return resultado; 
             case operator.SUBTRACT:
-                setNumber(`${num1 - num2}`);
-                break;
+                return num1 - num2;
             case operator.MULTIPLY:
-                setNumber(`${num1 * num2}`);
-                break;
+                return num1 * num2;
             case operator.DIVIDE:
                 if(num2 === 0){
-                    setNumber('Error');
+                    return 'Error';
                 }else{
-                    setNumber(`${num1 / num2}`);
+                    return `${num1 / num2}`;
                 }
-                break;
             default:
-                break;
+                return 0;
         }
     }
 
